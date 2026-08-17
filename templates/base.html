@@ -1,0 +1,37 @@
+{% load static %}
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}CRED-COBR{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+  {% block head %}{% endblock %}
+</head>
+<body>
+  <header class="app-header">
+    <a class="brand" href="{% url 'home' %}" aria-label="CRED-COBR pagina inicial"><span class="mark">CC</span><span><strong>CRED-COBR</strong><small>Relatorios e cobranca</small></span></a>
+    <div class="header-meta">{{ request.user.get_full_name|default:request.user.username }} <a class="btn btn-quiet" href="{% url 'logout' %}">Sair</a></div>
+  </header>
+  <div class="shell">
+    <aside class="sidebar" aria-label="Navegacao principal">
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="main-menu">Menu</button>
+      <nav id="main-menu">
+        <a href="{% url 'home' %}">Visao geral</a>
+        <a href="{% url 'receivable-list' %}">Boletos</a>
+        <a href="{% url 'report-list' %}">Relatorios</a>
+        {% for state in request.user.authorized_states.all %}<a href="{% url 'state-dashboard' state.code %}">Dashboard {{ state.code }}</a>{% endfor %}
+      </nav>
+    </aside>
+    <main class="content">
+      {% for message in messages %}<div class="alert alert-success" role="status">{{ message }}</div>{% endfor %}
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+  <footer class="footer">CRED-COBR · Dados internos</footer>
+  <script src="{% static 'js/app.js' %}" type="module"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}{{ receivable.title_number }} | CRED-COBR{% endblock %}
+{% block content %}
+<div class="page-heading"><div><p class="eyebrow">DETALHE DO BOLETO</p><h1>{{ receivable.title_number }}/{{ receivable.installment }}</h1><p class="muted">{{ receivable.customer.name }} · {{ receivable.company.name }} ({{ receivable.company.state.code }})</p></div></div>
+<section class="two-columns">
+  <article class="panel"><h2>Dados financeiros</h2><dl class="details"><dt>Saldo em aberto</dt><dd>R$ {{ receivable.outstanding_amount|floatformat:2 }}</dd><dt>Emissao</dt><dd>{{ receivable.issued_at|date:"d/m/Y"|default:"—" }}</dd><dt>Vencimento</dt><dd>{{ receivable.due_date|date:"d/m/Y" }}</dd><dt>Status financeiro</dt><dd>{{ receivable.get_financial_status_display }}</dd></dl><h2>Historico de interacoes</h2><ul class="timeline">{% for item in receivable.interactions.all %}<li><strong>{{ item.created_at|date:"d/m/Y H:i" }}</strong> · {{ item.get_channel_display }}<br>{{ item.notes }}</li>{% empty %}<li class="empty">Nenhuma interacao registrada.</li>{% endfor %}</ul></article>
+  <article class="panel"><h2>Atualizar cobranca</h2><form method="post">{% csrf_token %}{{ form.as_p }}<button class="btn btn-primary" type="submit">Registrar atualizacao</button></form><hr><h2>Promessa de pagamento</h2><form method="post">{% csrf_token %}<input type="hidden" name="action" value="promise">{{ promise_form.as_p }}<button class="btn btn-primary" type="submit">Registrar promessa</button></form><hr><h2>Acordo</h2><form method="post">{% csrf_token %}<input type="hidden" name="action" value="agreement">{{ agreement_form.as_p }}<button class="btn btn-primary" type="submit">Criar acordo</button></form></article>
+</section>
+{% endblock %}

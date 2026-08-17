@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Visao geral | CRED-COBR{% endblock %}
+{% block content %}
+<div class="page-heading"><div><p class="eyebrow">RESUMO EXECUTIVO</p><h1>Visao geral</h1><p class="muted">Atualizado em {% now "d/m/Y H:i" %}</p></div></div>
+<section class="metric-grid" aria-label="Indicadores gerais">
+  <article class="metric-card"><span>Carteira total</span><strong>R$ {{ indicators.portfolio_total|floatformat:2 }}</strong></article>
+  <article class="metric-card"><span>Vencido acima de 10 dias</span><strong>R$ {{ indicators.overdue_over_ten|floatformat:2 }}</strong></article>
+  <article class="metric-card"><span>Inadimplencia</span><strong>{{ indicators.delinquency_percentage|floatformat:2 }}%</strong></article>
+  <article class="metric-card"><span>Titulos / clientes</span><strong>{{ indicators.title_count }} / {{ indicators.delinquent_customer_count }}</strong></article>
+</section>
+<section class="panel"><div class="panel-heading"><h2>Por estado</h2></div><div class="table-wrap"><table><thead><tr><th>Estado</th><th>Carteira</th><th>Vencido &gt; 10 dias</th><th>Inadimplencia</th><th></th></tr></thead><tbody>{% for code, item in by_state.items %}<tr><td><strong>{{ code }}</strong></td><td>R$ {{ item.portfolio_total|floatformat:2 }}</td><td>R$ {{ item.overdue_over_ten|floatformat:2 }}</td><td>{{ item.delinquency_percentage|floatformat:2 }}%</td><td><a href="{% url 'state-dashboard' code %}">Abrir</a></td></tr>{% empty %}<tr><td colspan="5" class="empty">Nenhum dado disponivel.</td></tr>{% endfor %}</tbody></table></div></section>
+{% endblock %}
